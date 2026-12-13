@@ -21,6 +21,11 @@
  *   - Saving throws now write the 3-letter ability abbreviation
  *     (npc_str_save, npc_con_save, ...) confirmed from the Test C2
  *     attribute dump, not the full ability name.
+ *   - Entry names with a bracket ("Fire Breath (Recharge 5-6).") start
+ *     their own row instead of being merged into the entry above.
+ *   - The ability line must start with "STR <number>"; saving throw
+ *     lines and actions mentioning Strength and Dexterity no longer
+ *     reset all six scores to 10.
  */
 
 on("chat:message", function(msg) {
@@ -187,7 +192,10 @@ function populateExistingClassicSheet(character, rawText) {
             continue;
         }
 
-        if (/STR/i.test(line) && /DEX/i.test(line)) {
+        // Only "STR 16 (+3) | DEX ..." is the ability line. A looser test (any "str" and "dex" in
+        // the line) also caught "Saving Throws Str +6, Dex +3" and actions mentioning "Strength or
+        // Dexterity saving throw", resetting every score to 10 and dropping that line.
+        if (/^STR\s+\d+/i.test(line) && /\bDEX\s+\d+/i.test(line)) {
             var str = (line.match(/STR\s*(\d+)/i) || [])[1] || "10";
             var dex = (line.match(/DEX\s*(\d+)/i) || [])[1] || "10";
             var con = (line.match(/CON\s*(\d+)/i) || [])[1] || "10";
@@ -258,7 +266,7 @@ function populateExistingClassicSheet(character, rawText) {
         if (/^Bonus Actions$/i.test(line)) { section = "actions"; continue; }
         if (/^Reactions$/i.test(line)) { section = "actions"; continue; }
 
-            var featureMatch = line.match(/^([A-Z][A-Za-z0-9\s'\u2019\-\u2013\/]*?(?:\s*\([^()]{1,40}\))?)\.\s*(.*)/);
+        var featureMatch = line.match(/^([A-Z][A-Za-z0-9\s'\u2019\-\u2013\/]*?(?:\s*\([^()]{1,40}\))?)\.\s*(.*)/);
         if (featureMatch) {
             var fName = featureMatch[1].trim();
             var fDesc = featureMatch[2].trim();
