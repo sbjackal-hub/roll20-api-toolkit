@@ -258,7 +258,7 @@ function populateExistingClassicSheet(character, rawText) {
         if (/^Bonus Actions$/i.test(line)) { section = "actions"; continue; }
         if (/^Reactions$/i.test(line)) { section = "actions"; continue; }
 
-        var featureMatch = line.match(/^([A-Za-z0-9\s'-]+)\.\s*(.*)/);
+            var featureMatch = line.match(/^([A-Z][A-Za-z0-9\s'\u2019\-\u2013\/]*?(?:\s*\([^()]{1,40}\))?)\.\s*(.*)/);
         if (featureMatch) {
             var fName = featureMatch[1].trim();
             var fDesc = featureMatch[2].trim();
